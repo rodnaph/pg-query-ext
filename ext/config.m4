@@ -118,4 +118,17 @@ if test "$PHP_PG_QUERY" != "no"; then
 
   dnl Define extension
   PHP_NEW_EXTENSION(pg_query, pg_query.c, $ext_shared,, -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1)
+
+  dnl On macOS, libtool's -flat_namespace causes symbol conflicts with bundled protobuf-c.
+  dnl Patch libtool after generation to use -undefined dynamic_lookup instead.
+  case $host_os in
+    darwin*)
+      AC_CONFIG_COMMANDS([libtool-macos-fix], [
+        if test -f libtool; then
+          sed -i.bak 's/.*flat_namespace.*suppress.*/allow_undefined_flag="-undefined dynamic_lookup"/' libtool
+          rm -f libtool.bak
+        fi
+      ])
+      ;;
+  esac
 fi
